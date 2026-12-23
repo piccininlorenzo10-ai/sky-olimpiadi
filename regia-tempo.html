@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regia tempo sci</title><style>
+body{margin:0;padding:14px;background:#eaf6fd;color:#0b2e57;font:600 14px system-ui,sans-serif}
+main{max-width:460px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+header{grid-column:span 2;display:flex;align-items:center;gap:10px;font-size:20px}header img{width:56px;border-radius:10px;background:#fff}
+label{display:grid;gap:4px}input{width:100%;box-sizing:border-box;padding:10px;border:2px solid #b5dcf3;border-radius:8px;font:500 16px system-ui;color:#0b2e57;background:#fff}
+select{padding:10px;border-radius:8px;font:500 16px system-ui}input:focus-visible,button:focus-visible{outline:3px solid #ffc531}
+button{padding:14px;border:0;border-radius:10px;font:700 16px system-ui;cursor:pointer;background:#0f5fa6;color:#fff}#off{background:#c9303e}
+#st{grid-column:span 2;text-align:center}
+</style></head><body><main><header>Regia tempo sci</header>
+<label style="grid-column:span 2">Etichetta<input id="label" value="Tempo live"></label>
+<button id="run">Avvia</button><button id="stop">Stop</button><button id="reset">Azzera</button><button id="show">Mostra</button>
+<button id="off" style="grid-column:span 2">Nascondi</button><div id="st" style="grid-column:span 2" role="status"></div></main>
+<script src="collega.js"></script>
+<script>
+const $=i=>document.getElementById(i);let d={on:false,label:'Tempo live',running:false,start:0,acc:0};
+function state(x){d=x;$('label').value=d.label;$('st').textContent=(d.running?'Cronometro in corsa':'Cronometro fermo')+(d.on?' · in onda':' · fuori onda')}
+function send(){d.label=$('label').value;state(d);push('skyTempo',d)}
+$('run').onclick=()=>{if(!d.running){d.running=true;d.start=now();send()}};
+$('stop').onclick=()=>{if(d.running){d.acc+=now()-d.start;d.running=false;send()}};
+$('reset').onclick=()=>{d.acc=0;d.running=false;send()};
+$('show').onclick=()=>{d.on=true;send()};$('off').onclick=()=>{d.on=false;send()};
+$('label').oninput=send;
+try{const s=JSON.parse(localStorage.getItem('skyTempo'));if(s)state(s)}catch(e){}
+listen('skyTempo',state);
+listen('skySci',a=>{if(!a.on||d.running)return;const l=(a.bib?'#'+a.bib+' ':'')+a.name;if(l===d.label)return;d.label=l;d.acc=0;state(d);push('skyTempo',d)});
+</script></body></html>
