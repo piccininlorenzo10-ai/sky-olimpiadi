@@ -20,6 +20,18 @@ header{padding:6px 24px;font-size:36px;white-space:nowrap;overflow:hidden;border
 #list .p{border-left-color:#35c46a}#list .m{border-left-color:#e5484d}#list .o{border-left-color:#fff}#list .x{border-left-color:#1c7fd6}
 #g.mini{width:370px}.mini header{font-size:32px;padding:6px 16px}.mini .r{grid-template-columns:110px 100px 0fr 160px}.mini .r div{padding:0}.mini #list{display:none}
 .no{display:none!important}
+header{padding:10px 24px;border-radius:18px 40px 0 0;letter-spacing:2px;background:linear-gradient(100deg,#0b2e57,#0f5fa6 60%,#1c9bd8)}
+.r{margin-top:4px;background:linear-gradient(100deg,#0b2e57,#15508a)}#cur{background:linear-gradient(100deg,#0f5fa6,#1c8fd0)}
+.r b{background:#0005;height:100%;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}.r img{box-shadow:0 0 0 2px #fff}
+#t{margin-top:6px;border-radius:0 0 30px 0;background:linear-gradient(#fbfdff,#d8ecfa);padding-bottom:16px}
+#t .h{color:#0f5fa6;letter-spacing:5px;border-bottom:3px solid #ffc531}
+#t p{display:flex;justify-content:space-between;align-items:center}#t p b{font-variant-numeric:tabular-nums}
+#box{justify-content:space-between;gap:4px}#box i{flex:1;width:auto;height:22px;border-radius:12px;transition:background .4s}
+#list{margin-top:8px;background:none}
+#list div{align-items:center;height:36px;margin-bottom:4px;padding:0 16px 0 0;border:0;border-radius:0 20px 20px 0;background:#0b2e57f2;font-size:28px;}#list div.new{animation:entra .4s ease both}
+#list div span:first-child{align-self:stretch;width:44px;display:grid;place-items:center;background:#ffc531;color:#0b2e57}
+#list .p span:first-child{background:#35c46a}#list .m span:first-child{background:#e5484d;color:#fff}#list .o span:first-child{background:#fff}#list .x span:first-child{background:#1c7fd6;color:#fff}
+@keyframes entra{from{opacity:0;translate:-20px 0}}
 </style></head><body><div id="s"><div id="g"><header id="title"></header>
 <div class="r" id="lead"><span id="lc"></span><img id="lf" alt=""><div id="ln"></div><b id="ls"></b></div>
 <div class="r" id="cur"><span id="cc"></span><img id="cf" alt=""><div id="cn"></div><b id="tot"></b></div>
@@ -37,6 +49,7 @@ function show(d){
  let b=0,g=0;
  const done=[];
  $('box').replaceChildren(...d.el.map(([x,y,name],k)=>{const i=document.createElement('i'),n=v=>parseFloat(v.replace(',','.'))||0;if(x){if(/^x$/i.test(y)){i.className='x';i.textContent='✕'}else{b+=n(x);g+=n(y);i.className=y===''?'z':n(y)>0?'p':n(y)<0?'m':'o'}if(name){const bad=/^x$/i.test(y),r=document.createElement('div');r.className=i.className;for(const v of [k+1,name,bad?'✕':(n(x)+n(y)).toFixed(2)]){const c=document.createElement('span');c.textContent=v;r.append(c)}done.push(r)}}return i}));
+ if(done.length>$('list').children.length)done.at(-1).classList.add('new');
  $('list').replaceChildren(...done);
  const sum=(d.prev||0)+b+g+(d.extra||0);$('tot').textContent=sum.toFixed(2);$('base').textContent=b.toFixed(2);$('goe').textContent=(g<0?'':'+')+g.toFixed(2);
  if(d.mini)$('cn').textContent=d.cn.trim().split(' ').pop(),$('ln').textContent=d.ln.trim().split(' ').pop();
