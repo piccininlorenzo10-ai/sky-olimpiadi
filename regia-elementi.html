@@ -6,7 +6,7 @@ label{display:grid;gap:4px}input{width:100%;box-sizing:border-box;padding:10px;b
 select{padding:10px;border-radius:8px;font:500 16px system-ui}input:focus-visible,button:focus-visible{outline:3px solid #ffc531}
 button{padding:14px;border:0;border-radius:10px;font:700 16px system-ui;cursor:pointer;background:#0f5fa6;color:#fff}#off{background:#c9303e}
 #st{grid-column:span 2;text-align:center}
-</style><style>.w{grid-column:span 2}.g3{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.el{grid-column:span 2;display:grid;grid-template-columns:36px 1fr 1fr;gap:8px;align-items:center}</style></head><body><main>
+</style><style>.w{grid-column:span 2}.g3{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.el{grid-column:span 2;display:grid;grid-template-columns:36px 1fr 1fr;gap:8px;align-items:center}.el{grid-template-columns:30px 1fr 1fr 1.6fr;gap:4px}.el input{padding:8px 4px;font-size:14px}</style></head><body><main>
 <header>Regia elementi</header>
 <label class="w">Programma<select id="prog"><option value="7">Short Program (7 elementi)</option><option value="11" selected>Free Skating (11 elementi)</option></select></label>
 <label class="w">Titolo<input id="title" value="WOMEN'S FREE SKATING"></label>
@@ -20,12 +20,16 @@ button{padding:14px;border:0;border-radius:10px;font:700 16px system-ui;cursor:p
 <script>
 const K='skyElementi',$=i=>document.getElementById(i),ids=['prog','title','lc','lf','ln','ls','cc','cf','cn'];
 let ch,on=false,mini=false;try{ch=new BroadcastChannel(K)}catch(e){}
-for(let n=1;n<=11;n++)$('els').insertAdjacentHTML('beforeend',`<div class="el"><b>#${n}</b><input placeholder="Base" inputmode="decimal" aria-label="Base ${n}"><input placeholder="GOE (x = non valido)" aria-label="GOE ${n}"></div>`);
+for(let n=1;n<=11;n++)$('els').insertAdjacentHTML('beforeend',`<div class="el"><b>#${n}</b><input placeholder="Base" inputmode="decimal" aria-label="Base ${n}"><input placeholder="GOE (x = non valido)" aria-label="GOE ${n}"><input placeholder="Elemento" aria-label="Elemento ${n}"></div>`);
 const rows=[...document.querySelectorAll('.el')];
-try{const s=JSON.parse(localStorage.getItem(K));if(s){ids.forEach(i=>$(i).value=s[i]);$('first').checked=s.first;s.el.forEach((v,n)=>rows[n].querySelectorAll('input').forEach((x,j)=>x.value=v[j]));on=s.on;mini=s.mini}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(K));if(s){ids.forEach(i=>$(i).value=s[i]);$('first').checked=s.first;s.el.forEach((v,n)=>rows[n].querySelectorAll('input').forEach((x,j)=>x.value=v[j]||''));on=s.on;mini=s.mini}}catch(e){}
+const n=v=>parseFloat(String(v).replace(',','.'))||0,prog=()=>$('prog').value==='7'?3:4,tot=a=>n(a[3])+n(a[4]);
+let cl={on:false,title:"WOMEN'S SINGLE SKATING",list:[]};
+try{cl=JSON.parse(localStorage.getItem('skyClassifica'))||cl}catch(e){}
 function send(){
  const d={on,mini,first:$('first').checked},c=+$('prog').value;ids.forEach(i=>d[i]=$(i).value.trim());
  rows.forEach((r,n)=>r.style.display=n<c?'':'none');
+ const me=cl.list.find(a=>a[2]===d.cn);d.prev=c===11&&me?n(me[3]):0;d.extra=n($('pcs').value)-Math.abs(n($('ded').value));
  d.el=rows.slice(0,c).map(r=>[...r.querySelectorAll('input')].map(x=>x.value.trim()));
  push(K,d);
  const t=d.el.reduce((a,[x,y])=>a+(x&&!/^x$/i.test(y)?(parseFloat(x.replace(',','.'))||0)+(parseFloat(y.replace(',','.'))||0):0),0);
@@ -35,9 +39,6 @@ $('go').onclick=()=>{on=true;send()};$('off').onclick=()=>{on=false;send()};
 $('min').onclick=()=>{mini=true;send()};$('max').onclick=()=>{mini=false;send()};
 $('zero').onclick=()=>{rows.forEach(r=>r.querySelectorAll('input').forEach(x=>x.value=''));send()};
 document.querySelector('main').addEventListener('input',send);
-const n=v=>parseFloat(String(v).replace(',','.'))||0,prog=()=>$('prog').value==='7'?3:4,tot=a=>n(a[3])+n(a[4]);
-let cl={on:false,title:"WOMEN'S SINGLE SKATING",list:[]};
-try{cl=JSON.parse(localStorage.getItem('skyClassifica'))||cl}catch(e){}
 function leader(){
  const l=cl.list.filter(a=>a[2]!==$('cn').value&&a[prog()]).sort((x,y)=>tot(y)-tot(x))[0];
  $('first').checked=!l;if(l){$('lc').value=l[0];$('lf').value=l[1];$('ln').value=l[2];$('ls').value=tot(l).toFixed(2)}

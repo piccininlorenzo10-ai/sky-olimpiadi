@@ -8,6 +8,7 @@ button{padding:14px;border:0;border-radius:10px;font:700 16px system-ui;cursor:p
 #st{grid-column:span 2;text-align:center}
 </style></head><body><main><header>Regia tempo sci</header>
 <label style="grid-column:span 2">Etichetta<input id="label" value="Tempo live"></label>
+<div id="big" style="grid-column:span 2;text-align:center;font-size:56px;font-variant-numeric:tabular-nums">00:00.00</div>
 <button id="run">Avvia</button><button id="stop">Stop</button><button id="reset">Azzera</button><button id="show">Mostra</button>
 <button id="off" style="grid-column:span 2">Nascondi</button><div id="st" style="grid-column:span 2" role="status"></div></main>
 <script src="collega.js"></script>
@@ -22,5 +23,6 @@ $('show').onclick=()=>{d.on=true;send()};$('off').onclick=()=>{d.on=false;send()
 $('label').oninput=send;
 try{const s=JSON.parse(localStorage.getItem('skyTempo'));if(s)state(s)}catch(e){}
 listen('skyTempo',state);
+setInterval(()=>{const t=Math.floor((d.acc+(d.running?Math.max(0,now()-d.start):0))/10),p=n=>String(n).padStart(2,'0');$('big').textContent=p(Math.floor(t/6000))+':'+p(Math.floor(t/100)%60)+'.'+p(t%100)},50);
 listen('skySci',a=>{if(!a.on||d.running)return;const l=(a.bib?'#'+a.bib+' ':'')+a.name;if(l===d.label)return;d.label=l;d.acc=0;state(d);push('skyTempo',d)});
 </script></body></html>

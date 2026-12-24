@@ -55,4 +55,4 @@ function push(k, d) {
 // Ora comune a tutti i dispositivi (per il cronometro)
 let offset = 0;
 ready.then(() => db && db.ref('.info/serverTimeOffset').on('value', v => offset = v.val() || 0));
-const now = () => Date.now() + offset;
+window.now = () => Date.now() + offset;
