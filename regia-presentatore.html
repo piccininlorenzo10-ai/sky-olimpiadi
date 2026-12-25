@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regia presentatore</title><style>
+body{margin:0;padding:14px;background:#eaf6fd;color:#0b2e57;font:600 14px system-ui,sans-serif}
+main{max-width:460px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+header{grid-column:span 2;display:flex;align-items:center;gap:10px;font-size:20px}header img{width:56px;border-radius:10px;background:#fff}
+label{display:grid;gap:4px}input{width:100%;box-sizing:border-box;padding:10px;border:2px solid #b5dcf3;border-radius:8px;font:500 16px system-ui;color:#0b2e57;background:#fff}
+select{padding:10px;border-radius:8px;font:500 16px system-ui}input:focus-visible,button:focus-visible{outline:3px solid #ffc531}
+button{padding:14px;border:0;border-radius:10px;font:700 16px system-ui;cursor:pointer;background:#0f5fa6;color:#fff}#off{background:#c9303e}
+#st{grid-column:span 2;text-align:center}
+</style><style>.w{grid-column:span 2}</style></head><body><main><header>Regia presentatore</header>
+<label class="w">Nome<input id="name" value="Conduttore e presentatore"></label>
+<label class="w">Ruolo<input id="role" value="Lead caster · Sky Winter Games"></label>
+<button id="go">Mostra</button><button id="off">Nascondi</button><div id="st" class="w" role="status">Fuori onda</div></main>
+<script src="collega.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+function send(on){push('skyPresentatore',{on,name:$('name').value.trim(),role:$('role').value.trim()});$('st').textContent=on?'In onda':'Fuori onda'}
+try{const s=JSON.parse(localStorage.getItem('skyPresentatore'));if(s){$('name').value=s.name;$('role').value=s.role}}catch(e){}
+$('go').onclick=()=>send(true);$('off').onclick=()=>send(false);
+</script></body></html>

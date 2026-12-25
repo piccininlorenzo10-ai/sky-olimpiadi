@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Seconda camera</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;overflow:hidden;font-family:'Barlow Condensed',Arial Narrow,sans-serif;text-transform:uppercase}
+#s{width:1920px;height:1080px;position:relative;transform-origin:0 0}
+#g{position:absolute;width:640px;color:#fff;font-weight:800;opacity:0;translate:0 24px;transition:opacity .5s,translate .5s}#g.on{opacity:1;translate:0}
+#frame{padding:8px;border-radius:36px 36px 36px 0;background:linear-gradient(120deg,#0b2e57,#0f5fa6 60%,#1c9bd8);box-shadow:0 8px 22px #0009}
+#video{position:relative;aspect-ratio:16/9;border-radius:28px 28px 28px 0;overflow:hidden;background:#06183a;display:grid;place-items:center;font-size:30px;border:3px solid #fff}
+#video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#title{display:inline-block;margin-top:-4px;padding:8px 40px;font-size:40px;background:linear-gradient(100deg,#0b2e57,#0f5fa6);border-bottom:5px solid #ffc531;border-radius:0 0 36px 0}
+#sub{display:block;width:max-content;padding:4px 32px;font-size:26px;font-weight:600;background:#e4f4fd;color:#0b2e57;border-radius:0 0 22px 0}
+.no{display:none!important}
+</style></head><body><div id="s"><div id="g"><div id="frame"><div id="video"><span>In attesa del collegamento</span></div></div><div id="title">Seconda camera</div><div id="sub">POV pista</div></div></div>
+<script src="collega.js"></script>
+<script>
+const $=i=>document.getElementById(i),preview=location.search.includes('anteprima');
+function show(d){
+ if(!d)return;
+ $('title').textContent=d.title;$('sub').textContent=d.sub;$('sub').classList.toggle('no',!d.sub);
+ const g=$('g'),w=+d.size||640;g.style.width=w+'px';
+ const h=g.offsetHeight,[v,o]=(d.pos||'basso-destra').split('-');
+ g.style.left=(v==='centro'?(1920-w)/2:o==='destra'?1920-w-50:50)+'px';
+ g.style.top=(v==='centro'?(1080-h)/2:v==='alto'?50:1080-h-50)+'px';
+ let f=$('video').querySelector('iframe'),src='';
+ if(/^https:\/\/vdo\.ninja\//i.test(d.url||''))src=d.url+(d.url.includes('?')?'&':'?')+'cleanoutput&autostart'+(d.audio&&!preview?'':'&noaudio');
+ if(f&&f.dataset.src!==src){f.remove();f=null}
+ if(src&&!f){f=document.createElement('iframe');f.allow='autoplay';f.dataset.src=src;f.src=src;$('video').append(f)}
+ g.classList.toggle('on',d.on);
+}
+const fit=()=>$('s').style.transform='scale('+innerWidth/1920+')';addEventListener('resize',fit);fit();
+window.listen&&listen('skyCamera',show);
+if(window.obsstudio||preview){try{show(JSON.parse(localStorage.getItem('skyCamera')))}catch(e){}}
+else setTimeout(()=>show({on:true,title:'Seconda camera',sub:'POV pista'}),300);
+</script></body></html>
