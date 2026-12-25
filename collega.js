@@ -42,6 +42,7 @@ const chan = k => chans[k] || (chans[k] = new BroadcastChannel(k));
 function listen(k, fn) {
   const get = s => { if (s && s !== last[k]) { last[k] = s; fn(JSON.parse(s)); } };
   chan(k).onmessage = e => get(JSON.stringify(e.data));
+  if (location.search.includes('anteprima')) setTimeout(() => get(localStorage.getItem(k)));
   addEventListener('storage', e => { if (e.key === k) get(e.newValue); });
   ready.then(() => db && db.ref('sky/' + k).on('value', v => get(v.val())));
 }
@@ -56,3 +57,13 @@ function push(k, d) {
 let offset = 0;
 ready.then(() => db && db.ref('.info/serverTimeOffset').on('value', v => offset = v.val() || 0));
 window.now = () => Date.now() + offset;
+// Anteprima della grafica dentro il pannello di regia
+const panel = document.querySelector('main');
+if (panel) {
+  const file = location.pathname.split('/').pop();
+  const f = document.createElement('iframe');
+  f.src = (file === 'regia.html' ? 'tabellone.html' : file.replace('regia-', '')) + '?anteprima=1';
+  f.title = 'Anteprima';
+  f.style.cssText = 'grid-column:1/-1;width:100%;aspect-ratio:16/9;border:2px solid #1c9bd8;border-radius:12px;background:#16202e';
+  panel.querySelector('header').after(f);
+}

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regia elementi</title><style>
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regia legenda</title><style>
 body{margin:0;padding:14px;background:#eaf6fd;color:#0b2e57;font:600 14px system-ui,sans-serif}
 main{max-width:460px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 header{grid-column:span 2;display:flex;align-items:center;gap:10px;font-size:20px}header img{width:56px;border-radius:10px;background:#fff}
@@ -6,55 +6,10 @@ label{display:grid;gap:4px}input{width:100%;box-sizing:border-box;padding:10px;b
 select{padding:10px;border-radius:8px;font:500 16px system-ui}input:focus-visible,button:focus-visible{outline:3px solid #ffc531}
 button{padding:14px;border:0;border-radius:10px;font:700 16px system-ui;cursor:pointer;background:#0f5fa6;color:#fff}#off{background:#c9303e}
 #st{grid-column:span 2;text-align:center}
-</style><style>.w{grid-column:span 2}.g3{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.el{grid-column:span 2;display:grid;grid-template-columns:36px 1fr 1fr;gap:8px;align-items:center}.el{grid-template-columns:30px 1fr 1fr 1.6fr;gap:4px}.el input{padding:8px 4px;font-size:14px}</style></head><body><main>
-<header>Regia elementi</header>
-<label class="w">Programma<select id="prog"><option value="7">Short Program (7 elementi)</option><option value="11" selected>Free Skating (11 elementi)</option></select></label>
-<label class="w">Titolo<input id="title" value="WOMEN'S FREE SKATING"></label>
-<label class="w"><span><input type="checkbox" id="first" style="width:auto"> Prima atleta in gara (nasconde il leader)</span></label>
-<label>Leader: nazione<input id="lc" value="CHN"></label><label>Leader: bandiera<input id="lf" value="cn"></label><label>Leader: nome<input id="ln" value="ZHANG"></label><label>Leader: punteggio<input id="ls" value="61.54"></label><div class="g3"><label>In pista: nazione<input id="cc" value="ITA"></label><label>Bandiera<input id="cf" value="it"></label><label>Nome<input id="cn" value="GUTMANN"></label></div>
-<div id="els" class="w" style="display:grid;gap:6px"></div><div class="w" id="st" role="status"></div>
-<label>Componenti<input id="pcs" inputmode="decimal"></label><label>Penalità<input id="ded" inputmode="decimal"></label>
-<button id="ok" class="w" style="background:#ffc531;color:#0b2e57">Invia in classifica</button>
-<button id="go">Mostra</button><button id="off">Nascondi</button><button id="min">Compatta</button><button id="max">Espandi</button><button id="zero" class="w">Azzera elementi</button></main>
+</style></head><body><main><header>Regia legenda</header>
+<button id="go">Mostra legenda</button><button id="off">Nascondi legenda</button></main>
 <script src="collega.js"></script>
 <script>
-const K='skyElementi',$=i=>document.getElementById(i),ids=['prog','title','lc','lf','ln','ls','cc','cf','cn'];
-let ch,on=false,mini=false;try{ch=new BroadcastChannel(K)}catch(e){}
-for(let n=1;n<=11;n++)$('els').insertAdjacentHTML('beforeend',`<div class="el"><b>#${n}</b><input placeholder="Base" inputmode="decimal" aria-label="Base ${n}"><input placeholder="GOE (x = non valido)" aria-label="GOE ${n}"><input placeholder="Elemento" aria-label="Elemento ${n}"></div>`);
-const rows=[...document.querySelectorAll('.el')];
-try{const s=JSON.parse(localStorage.getItem(K));if(s){ids.forEach(i=>$(i).value=s[i]);$('first').checked=s.first;s.el.forEach((v,n)=>rows[n].querySelectorAll('input').forEach((x,j)=>x.value=v[j]||''));on=s.on;mini=s.mini}}catch(e){}
-const n=v=>parseFloat(String(v).replace(',','.'))||0,prog=()=>$('prog').value==='7'?3:4,tot=a=>n(a[3])+n(a[4]);
-let cl={on:false,title:"WOMEN'S SINGLE SKATING",list:[]};
-try{cl=JSON.parse(localStorage.getItem('skyClassifica'))||cl}catch(e){}
-function send(){
- const d={on,mini,first:$('first').checked},c=+$('prog').value;ids.forEach(i=>d[i]=$(i).value.trim());
- rows.forEach((r,n)=>r.style.display=n<c?'':'none');
- const me=cl.list.find(a=>a[2]===d.cn);d.prev=c===11&&me?n(me[3]):0;d.extra=n($('pcs').value)-Math.abs(n($('ded').value));
- d.el=rows.slice(0,c).map(r=>[...r.querySelectorAll('input')].map(x=>x.value.trim()));
- push(K,d);
- const t=d.el.reduce((a,[x,y])=>a+(x&&!/^x$/i.test(y)?(parseFloat(x.replace(',','.'))||0)+(parseFloat(y.replace(',','.'))||0):0),0);
- $('st').textContent='Totale tecnico: '+t.toFixed(2)+(on?' (in onda)':' (fuori onda)');
-}
-$('go').onclick=()=>{on=true;send()};$('off').onclick=()=>{on=false;send()};
-$('min').onclick=()=>{mini=true;send()};$('max').onclick=()=>{mini=false;send()};
-$('zero').onclick=()=>{rows.forEach(r=>r.querySelectorAll('input').forEach(x=>x.value=''));send()};
-document.querySelector('main').addEventListener('input',send);
-function leader(){
- const l=cl.list.filter(a=>a[2]!==$('cn').value&&a[prog()]).sort((x,y)=>tot(y)-tot(x))[0];
- $('first').checked=!l;if(l){$('lc').value=l[0];$('lf').value=l[1];$('ln').value=l[2];$('ls').value=tot(l).toFixed(2)}
- send();
-}
-listen('skyClassifica',d=>{cl=d;leader()});
-listen('skyAtleta',a=>{if(a.name!==$('cn').value){rows.forEach(r=>r.querySelectorAll('input').forEach(x=>x.value=''));$('pcs').value=$('ded').value=''}$('cc').value=a.code;$('cf').value=a.flag;$('cn').value=a.name;leader()});
-$('prog').addEventListener('change',leader);
-$('ok').onclick=()=>{
- const tes=rows.slice(0,+$('prog').value).reduce((s,r)=>{const [b,g]=r.querySelectorAll('input');return s+(b.value&&!/^x$/i.test(g.value)?n(b.value)+n(g.value):0)},0);
- const score=tes+n($('pcs').value)-Math.abs(n($('ded').value)),name=$('cn').value.trim();
- if(!name||score<=0){$('st').textContent='Scrivi il nome e i voti';return}
- let a=cl.list.find(x=>x[2]===name);if(!a)cl.list.push(a=['','',name,'','']);
- a[0]=$('cc').value;a[1]=$('cf').value;a[prog()]=score.toFixed(2);
- push('skyClassifica',cl);push('skyPunto',{name,score:score.toFixed(2),t:Date.now()});
- $('st').textContent=name+': '+score.toFixed(2)+' inviato in classifica';
-};
-send();
+document.getElementById('go').onclick=()=>push('skyLegenda',{on:true});
+document.getElementById('off').onclick=()=>push('skyLegenda',{on:false});
 </script></body></html>
